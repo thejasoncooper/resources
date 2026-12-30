@@ -1,0 +1,119 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Tropico Jobs Table</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one compact toolbar over a sortable ledger table, scrolls sideways inside its own box on phones */
+:root{
+  --bg:#f6f7f4; --surface:#ffffff; --fg:#1b2420; --muted:#5c6a63; --line:#dde3dd;
+  --accent:#0f6b57; --accent-soft:#dff0ea; --head:#e9eee8;
+  --font-display:"Space Grotesk",system-ui,sans-serif; --font-body:"Inter",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#121815; --surface:#1a221e; --fg:#e8eee9; --muted:#9aa89f; --line:#2d3932; --accent:#5fd0b0; --accent-soft:#1f3a31; --head:#222d27; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121815; --surface:#1a221e; --fg:#e8eee9; --muted:#9aa89f; --line:#2d3932; --accent:#5fd0b0; --accent-soft:#1f3a31; --head:#222d27; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);padding-block:20px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1000px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1{font-family:var(--font-display);font-size:1.6rem;margin:0;text-wrap:balance}
+p.sub{margin:0;color:var(--muted);font-size:.9rem;line-height:1.5;max-width:65ch}
+.bar{display:flex;flex-wrap:wrap;gap:10px}
+.bar input,.bar select{min-width:0;flex:1 1 160px;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--fg);font:inherit}
+.box{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:.88rem;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:var(--head);font-family:var(--font-display);font-weight:600;cursor:pointer;position:sticky;top:0;user-select:none}
+th:focus-visible{outline:2px solid var(--accent)}
+th[aria-sort="ascending"]::after{content:" ▲";color:var(--accent)}
+th[aria-sort="descending"]::after{content:" ▼";color:var(--accent)}
+td.n{text-align:right}th.n{text-align:right}
+td.name{font-weight:600}
+.cat{color:var(--muted)}
+.tag{display:inline-block;padding:1px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent);font-size:.78rem}
+.count{color:var(--muted);font-size:.85rem}
+.note{color:var(--muted);font-size:.82rem;line-height:1.5;max-width:70ch;margin:0}
+</style>
+
+<div class="wrap">
+  <h1>Tropico Jobs Table</h1>
+  <p class="sub">Job slots, required education, and job quality for Tropico 6 buildings. Tap a column heading to sort.</p>
+  <div class="bar">
+    <input id="q" type="search" placeholder="Search buildings" aria-label="Search buildings">
+    <select id="c" aria-label="Filter by category"><option value="">All categories</option></select>
+    <select id="e" aria-label="Filter by education"><option value="">Any education</option><option>None</option><option>High school</option><option>College</option></select>
+  </div>
+  <div class="count" id="count"></div>
+  <div class="box"><table><thead><tr id="hr"></tr></thead><tbody id="tb"></tbody></table></div>
+  <p class="note">Source: a community-compiled building spreadsheet for Tropico 6, read from a PDF export. Figures are base values and may differ in your version or after updates. "Job quality" is the workplace quality rating. The last column shows housing, service or food quality where the building has one. Tourist Port is listed with job quality 5 in the source, which may be a typo. Wonders and buildings with no worker data are left out.</p>
+</div>
+
+<script>
+var E={U:"None",H:"High school",C:"College"};
+// name, category, jobs, edu, jobQuality, wage, otherQuality
+var D=[
+["Dock","Infrastructure",6,"U",40,12,""],["Construction office","Infrastructure",6,"U",45,8,""],["Teamster's office","Infrastructure",6,"U",45,11,""],
+["Power plant","Infrastructure",6,"H",45,20,""],["Parking deck","Infrastructure",1,"U",50,5,""],["Bus garage","Infrastructure",4,"U",45,6,""],
+["Cargo airport","Infrastructure",6,"U",40,12,""],["Nuclear power plant","Infrastructure",4,"C",65,54,""],["Metro station","Infrastructure",2,"U",55,7,""],
+["Teleferic station","Infrastructure",4,"U",60,7,""],["Solar power plant","Infrastructure",3,"H",70,"",""],["Drone delivery service","Infrastructure",3,"U",50,10,""],
+["Drone taxi","Infrastructure",3,"C",40,12,""],
+["Coconut harvester","Food & resources",6,"U",40,5,"Food 42"],["Logging camp","Food & resources",6,"U",35,7,""],["Fisherman's wharf","Food & resources",5,"U",35,5,"Food 44"],
+["Plantation","Food & resources",8,"U",35,7,"Food 42"],["Manure spreader","Food & resources",3,"U",20,7,""],["Ranch","Food & resources",4,"U",40,8,"Food 42"],
+["Mine","Food & resources",5,"U",25,7,""],["Oil well","Food & resources",4,"H",30,7,""],["Fish farm","Food & resources",4,"H",40,7,"Food 42"],
+["Oil rig","Food & resources",6,"H",35,10,""],["Hydroponic plantation","Food & resources",4,"H",55,12,"Food 42"],["Factory ranch","Food & resources",4,"U",45,9,"Food 42"],
+["Automated mine","Food & resources",3,"U",50,12,""],
+["Lumber mill","Industry",4,"U",40,12,""],["Rum distillery","Industry",4,"U",55,17,""],["Tannery","Industry",5,"U",30,13,""],["Toy workshop","Industry",4,"U",55,12,""],
+["Cannery","Industry",8,"U",45,16,"Food 42"],["Creamery","Industry",4,"U",50,16,"Food 42"],["Cigar factory","Industry",5,"H",60,18,""],["Shipyard","Industry",5,"H",50,17,""],
+["Steel mill","Industry",8,"H",35,15,""],["Textile mill","Industry",10,"U",40,15,""],["Weapons factory","Industry",8,"H",45,18,""],["Chocolate factory","Industry",5,"U",60,16,""],
+["Furniture factory","Industry",5,"U",55,14,""],["Jewelry workshop","Industry",4,"H",70,20,""],["Plastic plant","Industry",5,"U",40,14,""],["Vehicle factory","Industry",10,"H",55,17,""],
+["Electronics factory","Industry",8,"H",50,16,""],["Fashion company","Industry",4,"U",65,12,""],["Pharmaceutical company","Industry",6,"H",75,20,""],["Juicery","Industry",5,"U",50,14,"Food 42"],
+["Smart furniture studio","Industry",10,"U",60,14,""],["Drone factory","Industry",8,"U",40,12,""],["Battery plant","Industry",10,"U",45,12,""],
+["Country house","Residential",0,"U","","","Housing 48"],["Bunkhouse","Residential",0,"U","","","Housing 32"],["Mansion","Residential",0,"U","","","Housing 76"],
+["House","Residential",0,"U","","","Housing 64"],["Apartment","Residential",0,"U","","","Housing 52"],["Conventillo","Residential",0,"U","","","Housing 36"],["Tenement","Residential",0,"U","","","Housing 40"],
+["Tavern","Entertainment",3,"U",40,6,"Service 36"],["Circus","Entertainment",6,"U",45,7,"Service 45"],["Botanical garden","Entertainment",2,"U",45,8,"Service 29"],
+["Funfair pier","Entertainment",6,"U",45,7,""],["Restaurant","Entertainment",4,"U",45,9,""],["Arcade","Entertainment",3,"U",50,6,""],["Fast food joint","Entertainment",4,"U",40,5,"Service 45"],
+["Movie theater","Entertainment",4,"U",60,8,""],["Aqua park","Entertainment",3,"U",50,6,""],["Rollercoaster","Entertainment",3,"U",50,6,""],["Stadium","Entertainment",12,"U",50,12,""],
+["Theater","Luxury entertainment",6,"H",50,8,""],["Opera house","Luxury entertainment",8,"H",60,10,"Service 75"],["Cabaret","Luxury entertainment",4,"H",50,10,"Service 65"],
+["Casino","Luxury entertainment",6,"H",60,9,""],["Cocktail bar","Luxury entertainment",3,"U",60,7,""],["Golf course","Luxury entertainment",4,"U",45,6,"Service 67"],
+["Gourmet restaurant","Luxury entertainment",6,"H",65,18,""],["Night club","Luxury entertainment",4,"U",50,10,""],["Snorkel bay","Luxury entertainment",4,"H",60,10,"Service 72"],
+["Beach resort","Luxury entertainment",4,"U",55,8,"Service 61"],["Hang gliding","Luxury entertainment",2,"U",50,8,"Service 82"],["Museum of modern art","Luxury entertainment",4,"C",75,15,"Service 70"],
+["Yacht club","Luxury entertainment",4,"U",75,8,"Service 95"],
+["Newspaper","Media & education",4,"H",60,15,""],["Library","Media & education",3,"H",60,24,""],["High school","Media & education",4,"H",50,18,""],
+["College","Media & education",3,"C",70,24,""],["Radio station","Media & education",2,"H",65,15,""],["Childhood museum","Media & education",4,"H",55,10,"Service 59"],
+["Mausoleum","Media & education",4,"H",60,10,"Service 59"],["TV station","Media & education",4,"H",70,20,""],["Research lab","Media & education",5,"C",70,32,""],
+["Space program","Media & education",10,"C",80,36,""],["Nuclear program","Media & education",6,"C",75,25,""],["Central intelligence","Media & education",3,"U",50,6,""],
+["Tourist port","Tourism",5,"U",5,7,""],["Beach villa","Tourism",1,"H",50,12,"Housing 60"],["Cabana village","Tourism",2,"U",45,8,"Housing 48"],["Motel","Tourism",2,"U",40,6,"Housing 32"],
+["Hotel","Tourism",4,"U",45,8,"Housing 50"],["Souvenir shop","Tourism",2,"U",45,7,"Service 55"],["Tour office","Tourism",3,"U",45,8,"Service 60"],["Ancient ruins","Tourism",4,"U",50,10,"Service 94"],
+["Ethnic enclave","Tourism",4,"U",50,6,"Service 55"],["Balloon tours","Tourism",4,"U",45,9,"Service 45"],["Airport","Tourism",6,"H",65,10,""],["Economy hotel","Tourism",6,"U","",8,""],
+["Family resort","Tourism",4,"U","",8,""],["Luxury hotel","Tourism",4,"U",50,16,""],["Skyscraper hotel","Tourism",6,"U",45,10,""],["Cruise ship","Tourism",4,"U",55,12,"Housing 73"],
+["Chapel","Public service",2,"H",55,12,"Service 45"],["Grocery","Public service",4,"U",55,6,"Service 45"],["Church","Public service",3,"H",65,18,"Service 60"],
+["Clinic","Public service",2,"C",70,20,"Service 61"],["Fire station","Public service",4,"H",65,16,""],["Cathedral","Public service",4,"C",80,36,"Service 80"],
+["Hospital","Public service",4,"C",65,32,""],["Asylum","Public service",6,"C",50,15,""],["Garbage dump","Public service",3,"U",30,13,""],["Shopping mall","Public service",8,"U",55,6,""],
+["Waste treatment facility","Public service",4,"H",40,20,""],["Rehab center","Public service",5,"C",70,44,""],["Beauty farm","Public service",5,"H",70,34,""],["Drone to home delivery","Public service",6,"U",50,6,""],
+["Guard tower","Military",3,"U",40,7,""],["Fort","Military",8,"U",35,8,""],["Pirate cove","Military",4,"U",50,8,""],["Watchtower","Military",3,"U",45,7,""],["Barracks","Military",8,"U",40,12,""],
+["Army base","Military",2,"U",65,16,""],["Commando garrison","Military",6,"H",55,15,""],["Security checkpoint","Military",1,"U",45,8,""],["Aircraft carrier","Military",4,"U",80,30,""],
+["Spy academy","Military",3,"C",65,27,""],["Defense HQ","Military",5,"U",75,40,""],["Drone command","Military",4,"U",75,15,""],["Cyber operations center","Military",4,"C",80,30,""],
+["Dungeon","Government",4,"U",40,8,""],["Trade institute","Government",4,"C",60,45,""],["Police station","Government",4,"U",60,8,""],["Prison","Government",6,"H",50,10,""],
+["Immigration office","Government",2,"C",55,14,""],["Customs office","Government",5,"C",60,14,""],["Bank","Government",4,"C",70,50,""],["Corruption agency","Government",4,"H",65,30,""],
+["Courthouse","Government",3,"C",75,25,""],["Ministry of Information","Government",10,"C",75,30,""],["Police blimp","Government",4,"H",70,12,""],["Office","Government",5,"C",70,20,""]
+];
+var cols=[["Building","name"],["Category","cat"],["Jobs","n"],["Education",""],["Job quality","n"],["Wage ($)","n"],["Other quality",""]];
+var rows=D.map(function(r){return{name:r[0],cat:r[1],jobs:r[2],edu:E[r[3]],jq:r[4],wage:r[5],oq:r[6]}});
+var keys=["name","cat","jobs","edu","jq","wage","oq"],sortKey="name",dir=1;
+var hr=document.getElementById("hr"),tb=document.getElementById("tb"),q=document.getElementById("q"),c=document.getElementById("c"),e=document.getElementById("e"),cnt=document.getElementById("count");
+Array.from(new Set(rows.map(function(r){return r.cat}))).forEach(function(k){var o=document.createElement("option");o.textContent=k;c.appendChild(o)});
+cols.forEach(function(col,i){var th=document.createElement("th");th.textContent=col[0];th.tabIndex=0;th.scope="col";if(col[1]==="n")th.className="n";
+  function go(){var k=keys[i];if(sortKey===k)dir=-dir;else{sortKey=k;dir=(i>=2&&i!==3&&i!==6)?-1:1}render()}
+  th.addEventListener("click",go);th.addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();go()}});hr.appendChild(th)});
+function val(r,k){var v=r[k];return v===""?null:v}
+function render(){
+  var s=q.value.trim().toLowerCase(),f=rows.filter(function(r){return(!s||r.name.toLowerCase().indexOf(s)>-1)&&(!c.value||r.cat===c.value)&&(!e.value||r.edu===e.value)});
+  f.sort(function(a,b){var x=val(a,sortKey),y=val(b,sortKey);if(x===null&&y===null)return 0;if(x===null)return 1;if(y===null)return -1;
+    return(typeof x==="number"?x-y:String(x).localeCompare(String(y)))*dir});
+  tb.innerHTML=f.map(function(r){return"<tr><td class='name'>"+r.name+"</td><td class='cat'>"+r.cat+"</td><td class='n'>"+r.jobs+"</td><td><span class='tag'>"+r.edu+"</span></td><td class='n'>"+(r.jq===""?"–":r.jq)+"</td><td class='n'>"+(r.wage===""?"–":r.wage)+"</td><td>"+(r.oq||"–")+"</td></tr>"}).join("");
+  cnt.textContent=f.length+" of "+rows.length+" buildings";
+  Array.prototype.forEach.call(hr.children,function(th,i){th.removeAttribute("aria-sort");if(keys[i]===sortKey)th.setAttribute("aria-sort",dir>0?"ascending":"descending")});
+}
+q.addEventListener("input",render);c.addEventListener("change",render);e.addEventListener("change",render);render();
+</script>
+
+</body></html>

@@ -1,0 +1,209 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Tropico Tourist Guide</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: intro notes, filter bar, two sortable reference tables (attractions, accommodations), then a transport note */
+:root{
+  --bg:#f6f7f4; --surface:#ffffff; --fg:#1b2420; --muted:#5c6a63; --line:#dde3dd;
+  --accent:#0f6b57; --accent-soft:#dff0ea; --head:#e9eee8; --warn:#8a5a00; --warn-soft:#fbefd2;
+  --font-display:"Space Grotesk",system-ui,sans-serif; --font-body:"Inter",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#121815; --surface:#1a221e; --fg:#e8eee9; --muted:#9aa89f; --line:#2d3932; --accent:#5fd0b0; --accent-soft:#1f3a31; --head:#222d27; --warn:#f0c46a; --warn-soft:#3a2f14; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121815; --surface:#1a221e; --fg:#e8eee9; --muted:#9aa89f; --line:#2d3932; --accent:#5fd0b0; --accent-soft:#1f3a31; --head:#222d27; --warn:#f0c46a; --warn-soft:#3a2f14; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);padding-block:20px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1{font-family:var(--font-display);font-size:1.7rem;margin:0;text-wrap:balance}
+h2{font-family:var(--font-display);font-size:1.15rem;margin:0 0 6px}
+p{margin:0;line-height:1.55;max-width:70ch}
+.sub{color:var(--muted);font-size:.92rem}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.fact{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:.86rem;line-height:1.5;min-width:0}
+.fact b{display:block;font-family:var(--font-display);font-size:.9rem;margin-bottom:2px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:99px;padding:5px 12px;font:inherit;font-size:.85rem;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:600}
+.chip:focus-visible,select:focus-visible,input:focus-visible,th:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.bar input,.bar select{min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--fg);font:inherit;font-size:.88rem}
+.bar input{flex:1 1 180px}
+.box{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:760px;font-size:.85rem;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--head);font-family:var(--font-display);font-weight:600;cursor:pointer;user-select:none;white-space:nowrap}
+th[aria-sort="ascending"]::after{content:" ▲";color:var(--accent)}
+th[aria-sort="descending"]::after{content:" ▼";color:var(--accent)}
+td.n,th.n{text-align:right;white-space:nowrap}
+td.name{font-weight:600}
+.tag{display:inline-block;padding:1px 8px;margin:0 3px 3px 0;border-radius:99px;background:var(--accent-soft);color:var(--accent);font-size:.76rem;white-space:nowrap}
+.tag.mode{background:transparent;border:1px dashed var(--accent)}
+.sm{color:var(--muted);font-size:.8rem}
+.wealth{white-space:nowrap}
+.count{color:var(--muted);font-size:.85rem}
+.callout{background:var(--warn-soft);border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:6px;padding:10px 12px;font-size:.88rem;line-height:1.55}
+ul{margin:6px 0 0;padding-left:18px;font-size:.88rem;line-height:1.6;max-width:72ch}
+.wonders{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+</style>
+
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:6px">
+    <h1>Tropico Tourist Guide</h1>
+    <p class="sub">Every leisure building in Tropico 6: who it attracts, who can use it, and how many visitors or guests it holds. Filter by tourist type or by the wealth of the tourists you bring in.</p>
+  </header>
+
+  <div class="facts">
+    <div class="fact"><b>Six tourist types</b>Backpacker, Cultural, Thrill-seeking, Relaxation, Child and Celebrity. A building lists the types that prefer it. Preferences can change with a building's work mode (dashed tags).</div>
+    <div class="fact"><b>Wealth decides access</b>A tourist can only use buildings whose requirement is at or below their wealth. Tourists from a Tourist Port on Economy Linear arrive well off, so they can't use rich-only buildings.</div>
+    <div class="fact"><b>Capacity is slots</b>Attractions list visitor slots, the number of tourists or citizens inside at once. Accommodations list rooms. More slots means more tourists and more money.</div>
+  </div>
+
+  <section>
+    <h2>Attractions and leisure buildings</h2>
+    <div class="bar" style="margin-bottom:8px">
+      <div class="chips" id="types" role="group" aria-label="Tourist type filter"></div>
+    </div>
+    <div class="bar" style="margin-bottom:8px">
+      <input id="q" type="search" placeholder="Search buildings" aria-label="Search buildings">
+      <select id="w" aria-label="Tourist wealth">
+        <option value="9">Any tourist wealth</option>
+        <option value="2">Tourists are well off</option>
+        <option value="3">Tourists are rich</option>
+        <option value="4">Tourists are filthy rich</option>
+      </select>
+      <select id="g" aria-label="Category"><option value="">All categories</option></select>
+    </div>
+    <div class="count" id="count" style="margin-bottom:6px"></div>
+    <div class="box"><table><thead><tr id="hr"></tr></thead><tbody id="tb"></tbody></table></div>
+    <p class="sm" style="margin-top:6px">Fee is what a citizen pays per visit. Tourists pay the larger "tourist" amount. Quality is service quality, shown only where the source lists it. Dashed tags apply only in a specific work mode or after an upgrade.</p>
+  </section>
+
+  <section>
+    <h2>Accommodations</h2>
+    <div class="box"><table><thead><tr id="hr2"></tr></thead><tbody id="tb2"></tbody></table></div>
+    <p class="sm" style="margin-top:6px">Match the guests to your arrivals. Tourist Port: well off on Economy Linear, rich on Luxury Linear (60% fewer passengers). Airport: rich on Economic Airliner, well off on No Frill, filthy rich on Luxury Airliner (80% fewer passengers).</p>
+  </section>
+
+  <section>
+    <h2>World wonders</h2>
+    <p class="sm" style="margin-bottom:8px">Each wonder holds 24 visitors, admits anyone, and raises every tourist's rating. Quality rises with era.</p>
+    <div class="wonders">
+      <div class="fact"><b>Quality 65 · Colonial</b>Brandenburg Gate, Hagia Sophia, Registan of Samarkand, Stonehenge</div>
+      <div class="fact"><b>Quality 75 · World Wars</b>Ahu Akivi Moai, Eiffel Tower, Hikone Castle, Taj Mahal</div>
+      <div class="fact"><b>Quality 85 · Cold War</b>Statue of Liberty, Great Sphinx, Colosseum, Saint Basil's Cathedral</div>
+      <div class="fact"><b>Quality 95 · Modern</b>Neuschwanstein Castle, Temple of Heaven, Great Pyramid, Winter Palace, White House</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Getting around</h2>
+    <div class="callout"><b>I could not find which transport each tourist type prefers.</b> None of the sources I checked list a preferred mode per tourist type or per building. This is what they do say:</div>
+    <ul>
+      <li>Buses speed up trips. A tourist's visitor slot stays locked while they travel, so slow trips waste capacity.</li>
+      <li>Parking decks let all tourists, and rich citizens, park cars or taxis.</li>
+      <li>The Airport's Metro Station upgrade makes it act as a metro stop for tourists.</li>
+      <li>Teleferic stations: the Audio Tour Guide upgrade adds 5% efficiency to tourist attractions near either station (does not stack).</li>
+      <li>Balloon Tours is both an attraction and a scenic flight over your island, and beauty along the route affects happiness.</li>
+    </ul>
+  </section>
+
+  <p class="sm">Sources: a community-compiled building spreadsheet for Tropico 6 (read from a PDF export), the <a href="https://www.gamepressure.com/tropico-6/tourism/z9c04b" target="_blank" rel="noopener">Tropico 6 tourism mechanics page</a> and a <a href="https://gameplay.tips/guides/6270-tropico-6.html" target="_blank" rel="noopener">community tourism guide</a>. Base values; they may differ in your version. A dash means the source didn't list a value. Yacht Club, Stadium, Scenic Outlook, Souvenir Shop and Balloon Tours have no stated tourist preference.</p>
+</div>
+
+<script>
+var W={any:0,poor:1,well:2,rich:3,filthy:4};
+var WN=["Any","Poor","Well off","Rich","Filthy rich"];
+var TYPES=["Backpacker","Cultural","Thrill-seeking","Relaxation","Child","Celebrity"];
+// name, category, era, prefers (suffix * = only in a mode/upgrade), min wealth, slots, quality, citizen fee, tourist fee
+var A=[
+["Tavern","Entertainment","Colonial",["Cultural"],1,12,36,8,48],
+["Circus","Entertainment","Colonial",["Child"],1,36,45,7,42],
+["Botanical Garden","Entertainment","Colonial",["Backpacker","Child*","Relaxation*"],0,16,29,"",""],
+["Funfair Pier","Entertainment","Colonial",["Child"],1,24,"",15,90],
+["Restaurant","Entertainment","Colonial",["Relaxation*","Child*"],2,12,"",14,84],
+["Arcade","Entertainment","Cold War",["Child"],2,12,"",10,60],
+["Fast Food Joint","Entertainment","Cold War",["Relaxation","Child"],1,20,45,6,36],
+["Movie Theater","Entertainment","Cold War",["Relaxation"],1,24,"",12,72],
+["Aqua Park","Entertainment","Modern",["Relaxation","Child"],2,18,"",14,84],
+["Rollercoaster","Entertainment","Modern",["Thrill-seeking","Child"],1,18,"",24,144],
+["Stadium","Entertainment","Modern",[],2,60,"",48,288],
+["Theater","Luxury entertainment","Colonial",["Cultural"],2,24,"",15,90],
+["Opera House","Luxury entertainment","Colonial",["Cultural"],3,16,75,36,216],
+["Cabaret","Luxury entertainment","World Wars",["Cultural","Relaxation*"],2,16,65,16,96],
+["Casino","Luxury entertainment","Cold War",["Thrill-seeking"],2,24,"",24,144],
+["Cocktail Bar","Luxury entertainment","Cold War",["Relaxation"],2,12,"",18,108],
+["Golf Course","Luxury entertainment","Cold War",["Relaxation"],2,20,67,30,180],
+["Gourmet Restaurant","Luxury entertainment","Cold War",["Cultural"],3,12,"",50,300],
+["Night Club","Luxury entertainment","Cold War",["Thrill-seeking"],2,20,"",32,192],
+["Snorkel Bay","Luxury entertainment","Cold War",["Backpacker","Thrill-seeking"],2,12,72,18,108],
+["Beach Resort","Luxury entertainment","Modern",["Relaxation"],2,20,61,12,72],
+["Hang Gliding","Luxury entertainment","Modern",["Thrill-seeking"],2,12,82,20,120],
+["Museum of Modern Art","Luxury entertainment","Modern",["Cultural"],2,20,70,36,216],
+["Yacht Club","Luxury entertainment","Modern",[],3,8,95,160,960],
+["Scenic Outlook","Tourism","Cold War",[],2,4,45,"",""],
+["Souvenir Shop","Tourism","Cold War",["Child*"],2,12,55,6,36],
+["Tour Office","Tourism","Cold War",["Backpacker*","Thrill-seeking*"],2,24,60,8,36],
+["Ancient Ruins","Tourism","Cold War",["Cultural","Backpacker","Relaxation*","Thrill-seeking*","Child*"],2,24,94,15,36],
+["Ethnic Enclave","Tourism","Cold War",["Cultural*"],2,16,55,15,90],
+["Balloon Tours","Tourism","Cold War",[],2,32,45,8,48],
+["Childhood Museum","Media","Cold War",["Child*"],0,16,59,"",""],
+["Mausoleum","Media","Cold War",["Cultural"],0,20,59,"",""],
+["Rehab Center","Public service","Modern",["Celebrity"],3,25,"",90,540],
+["Beauty Farm","Public service","Modern",["Celebrity"],3,25,"",45,270]
+];
+// name, era, rooms, min wealth, prefers, housing quality, note
+var S=[
+["Cabin","Cold War",1,2,["Backpacker"],42,""],
+["Motel","Cold War",8,2,["Thrill-seeking*","Relaxation*"],32,"Cleaning mode decides who prefers it"],
+["Cabana Village","Cold War",6,2,["Thrill-seeking"],48,""],
+["Hotel","Cold War",12,2,["Relaxation"],50,"Hotel Camarote mode: +4 rooms, quality -10"],
+["Beach Villa","Cold War",2,3,["Relaxation"],60,"Quiet House mode: filthy rich only, 1 room fewer"],
+["Economy Hotel","Modern",18,2,["Backpacker"],"","Half Room mode: +18 rooms, efficiency and job quality -50%"],
+["Family Resort","Modern",8,2,["Child"],"",""],
+["Skyscraper Hotel","Modern",16,3,["Thrill-seeking*","Relaxation*"],"","Action floor or Wellness floor sets who prefers it"],
+["Cruise Ship","Modern",12,3,[],73,""],
+["Luxury Hotel","Modern",6,4,["Cultural*"],"","Permanent Exhibition mode: cultural, 2 fewer slots"],
+["Super Villa","Modern",1,4,["Celebrity"],"","Also houses a citizen household"]
+];
+var tFilter="",sortK=0,sortD=1,sortK2=2,sortD2=-1;
+var $=function(i){return document.getElementById(i)};
+function tags(a){if(!a.length)return"<span class='sm'>No stated preference</span>";return a.map(function(t){var m=t.slice(-1)==="*";return"<span class='tag"+(m?" mode":"")+"'>"+(m?t.slice(0,-1):t)+"</span>"}).join("")}
+function fee(v){return v===""?"–":"$"+v}
+// type chips
+var chips=$("types");
+["All"].concat(TYPES).forEach(function(t){var b=document.createElement("button");b.className="chip";b.type="button";b.textContent=t;b.setAttribute("aria-pressed",t==="All"?"true":"false");
+  b.addEventListener("click",function(){tFilter=t==="All"?"":t;Array.prototype.forEach.call(chips.children,function(c){c.setAttribute("aria-pressed",c===b?"true":"false")});render()});chips.appendChild(b)});
+Array.from(new Set(A.map(function(r){return r[1]}))).forEach(function(k){var o=document.createElement("option");o.textContent=k;$("g").appendChild(o)});
+var H1=["Building","Category","Era","Preferred by","Needs","Slots","Quality","Fee","Tourist fee"],N1=[5,6,7,8];
+var H2=["Accommodation","Era","Rooms","Guests must be","Preferred by","Housing quality","Notes"],N2=[2,5];
+function head(id,H,N,getK,setK){var hr=$(id);H.forEach(function(h,i){var th=document.createElement("th");th.textContent=h;th.tabIndex=0;th.scope="col";if(N.indexOf(i)>-1)th.className="n";
+  th.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();th.click()}});hr.appendChild(th)})}
+head("hr",H1,N1);head("hr2",H2,N2);
+function cmp(a,b,k,d){var x=a[k],y=b[k];var ex=(x===""||x===undefined),ey=(y===""||y===undefined);if(ex&&ey)return 0;if(ex)return 1;if(ey)return-1;
+  if(Array.isArray(x)){x=x.join(",");y=y.join(",")}return(typeof x==="number"?x-y:String(x).localeCompare(String(y)))*d}
+// fix header click handlers to set sort keys
+Array.prototype.forEach.call($("hr").children,function(th,i){th.addEventListener("click",function(){if(sortK===i)sortD=-sortD;else{sortK=i;sortD=N1.indexOf(i)>-1?-1:1}render()})});
+Array.prototype.forEach.call($("hr2").children,function(th,i){th.addEventListener("click",function(){if(sortK2===i)sortD2=-sortD2;else{sortK2=i;sortD2=N2.indexOf(i)>-1?-1:1}render()})});
+function render(){
+  var s=$("q").value.trim().toLowerCase(),w=+$("w").value,g=$("g").value;
+  var f=A.filter(function(r){
+    if(s&&r[0].toLowerCase().indexOf(s)<0)return false;
+    if(g&&r[1]!==g)return false;
+    if(r[4]>w)return false;
+    if(tFilter&&!r[3].some(function(t){return t.replace("*","")===tFilter}))return false;
+    return true});
+  var map=[0,1,2,3,4,5,6,7,8];
+  f.sort(function(a,b){return cmp(a,b,sortK,sortD)});
+  $("tb").innerHTML=f.map(function(r){return"<tr><td class='name'>"+r[0]+"</td><td>"+r[1]+"</td><td>"+r[2]+"</td><td>"+tags(r[3])+"</td><td class='wealth'>"+WN[r[4]]+"</td><td class='n'>"+r[5]+"</td><td class='n'>"+(r[6]===""?"–":r[6])+"</td><td class='n'>"+fee(r[7])+"</td><td class='n'>"+fee(r[8])+"</td></tr>"}).join("")||"<tr><td colspan='9' class='sm'>Nothing matches. Try another tourist type or wealth.</td></tr>";
+  $("count").textContent=f.length+" of "+A.length+" buildings";
+  Array.prototype.forEach.call($("hr").children,function(th,i){th.removeAttribute("aria-sort");if(i===sortK)th.setAttribute("aria-sort",sortD>0?"ascending":"descending")});
+  var s2=S.filter(function(r){return r[3]<=w&&(!tFilter||r[4].some(function(t){return t.replace("*","")===tFilter}))});
+  s2.sort(function(a,b){return cmp(a,b,sortK2,sortD2)});
+  $("tb2").innerHTML=s2.map(function(r){return"<tr><td class='name'>"+r[0]+"</td><td>"+r[1]+"</td><td class='n'>"+r[2]+"</td><td class='wealth'>"+WN[r[3]]+"</td><td>"+tags(r[4])+"</td><td class='n'>"+(r[5]===""?"–":r[5])+"</td><td class='sm'>"+(r[6]||"")+"</td></tr>"}).join("")||"<tr><td colspan='7' class='sm'>No accommodation matches those filters.</td></tr>";
+  Array.prototype.forEach.call($("hr2").children,function(th,i){th.removeAttribute("aria-sort");if(i===sortK2)th.setAttribute("aria-sort",sortD2>0?"ascending":"descending")});
+}
+$("q").addEventListener("input",render);$("w").addEventListener("change",render);$("g").addEventListener("change",render);render();
+</script>
+
+</body></html>
